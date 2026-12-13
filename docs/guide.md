@@ -98,7 +98,7 @@ where `<API_KEY>` refers to the full generated API key (see [Creating and managi
 
 To know under which conditions access is granted, please see [Grant scheme](security.md#grant-scheme).
 
-If wanting to also customize the keyword used for parsing the Api-Key, please see [API key Custom Keyword](guide.md#api-key-custom-keyword)
+To change the `Api-Key` keyword, see [API key parsing](#api-key-parsing).
 
 #### Custom header
 
@@ -321,17 +321,20 @@ Authorization: Bearer <API_KEY>
 Then you can subclass `KeyParser` with a custom `keyword`, and attach it to a custom permission class, like so:
 
 ```python
-# settings.py
-from rest_framework_api_key.models import HasAPIKey
-from rest_framework_api_key.permissions import BaseHasAPIKey, KeyParser
+# permissions.py
+from rest_framework_api_key.permissions import HasAPIKey, KeyParser
+
 
 class BearerKeyParser(KeyParser):
     keyword = "Bearer"
 
-class HasAPIKey(BaseHasAPIKey):
-    model = APIKey  # Or a custom model
+
+class HasBearerAPIKey(HasAPIKey):
     key_parser = BearerKeyParser()
 ```
+
+Import `HasBearerAPIKey` in your view and set `permission_classes = [HasBearerAPIKey]`.
+Leave `API_KEY_CUSTOM_HEADER` unset so the parser reads the `Authorization` header.
 
 You can also override the default header-based parsing completely.
 
